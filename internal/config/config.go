@@ -3,9 +3,11 @@ package config
 import (
 	"flag"
 	"log"
+	"log/slog"
 	"os"
 
 	"github.com/ilyakaznacheev/cleanenv"
+	"github.com/joho/godotenv"
 )
 
 type HTTPServer struct {
@@ -19,6 +21,12 @@ type Config struct {
 }
 
 func MustLoad() *Config {
+
+	err := godotenv.Load()
+	if err != nil {
+		slog.Debug("Error loading .env file")
+	}
+
 	var configPath string
 
 	configPath = os.Getenv("CONFIG_PATH")
@@ -40,8 +48,8 @@ func MustLoad() *Config {
 
 	var cfg Config
 
-	err := cleanenv.ReadConfig(configPath, &cfg)
-	if err != nil {
+	error := cleanenv.ReadConfig(configPath, &cfg)
+	if error != nil {
 		log.Fatalf("Cannot read config file: %s", err.Error())
 	}
 
