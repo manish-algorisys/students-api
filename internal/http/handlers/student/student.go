@@ -80,3 +80,18 @@ func GetById(storage storage.Storage) http.HandlerFunc {
 		response.WriteJson(w, http.StatusOK, student)
 	}
 }
+
+func GetList(storage storage.Storage) http.HandlerFunc {
+	return func (w http.ResponseWriter, r *http.Request) {
+		slog.Info("getting all students")
+
+		students, err := storage.GetStudentList()
+		if err != nil {
+			slog.Error("error getting student list", slog.String("error",err.Error()))
+			response.WriteJson(w, http.StatusInternalServerError, err)
+			return
+		}
+		slog.Info("successfully got student list")
+		response.WriteJson(w, http.StatusOK, students)
+	}
+}
